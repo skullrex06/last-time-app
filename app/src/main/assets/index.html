@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2338e8">
+<title>Last Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, quick, reassuring — answers "did I?" in one glance
+   IDEA: the key-hook board by the front door, one tag per routine
+   PICTURE: the live board of tags itself, big "how long ago" on each
+   COLOUR and TYPE: cobalt field, white tags, coral for overdue; Rubik
+   LAYOUT: cobalt header band, one column of tags, sheet for details */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0fb,#0c0f24);--band:#2338e8;--card:light-dark(#fff,#171b38);
+--ink:light-dark(#141733,#eef0ff);--mute:light-dark(#5d6285,#a3a8cc);--line:light-dark(#dde0f2,#2a2f57);
+--hot:#ff5a3c;--hotbg:light-dark(#fff0ec,#3a1a16);--ok:light-dark(#2338e8,#8f9cff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:22px max(5vw,16px) 64px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{opacity:.85;margin:6px 0 0;font-size:16px}
+.tools{display:flex;gap:8px;margin-top:18px}
+.tools input{flex:1;height:46px;border-radius:12px;border:0;padding:0 14px;background:rgba(255,255,255,.16);color:#fff;font-size:16px}
+.tools input::placeholder{color:rgba(255,255,255,.75)}
+.tools button{height:46px;border-radius:12px;border:0;padding:0 16px;background:#fff;color:#2338e8;font-weight:700;white-space:nowrap}
+main{padding:0 max(5vw,16px) 40px;margin-top:-44px}
+.list{display:grid;gap:12px}
+.tag{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:18px;padding:16px 16px 16px 20px;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(20,23,51,.07);position:relative}
+.tag::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:0;border-radius:0 4px 4px 0;background:var(--hot)}
+.tag.late{background:var(--hotbg)}.tag.late::before{width:5px}
+.open{all:unset;cursor:pointer;display:block;border-radius:10px}
+.nm{font-weight:500;font-size:17px;line-height:1.25}
+.ago{font-size:clamp(24px,7vw,30px);font-weight:800;line-height:1.1;margin-top:4px;letter-spacing:-.01em;color:var(--ok)}
+.late .ago{color:var(--hot)}
+.never .ago{color:var(--mute);font-weight:500;font-size:20px}
+.when{color:var(--mute);font-size:14px;margin-top:2px}
+.due{display:inline-block;font-size:13px;font-weight:700;color:var(--hot);margin-left:6px}
+.did{height:56px;min-width:84px;border-radius:16px;border:0;background:var(--band);color:#fff;font-weight:700;font-size:16px;padding:0 14px}
+.did:active{transform:scale(.96)}
+.empty{background:var(--card);border-radius:18px;padding:28px 20px;text-align:center;color:var(--mute)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.ghost{height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;padding:0 14px;color:var(--ink)}
+.note{color:var(--mute);font-size:14px;margin-top:14px}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(8,10,30,.5);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.scrim.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px max(5vw,16px) 28px}
+.sheet h2{margin:0 0 4px;font-size:24px;line-height:1.15}
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
+.f{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.pri{height:48px;border-radius:12px;border:0;background:var(--band);color:#fff;font-weight:700;padding:0 18px}
+.dan{height:48px;border-radius:12px;border:1px solid var(--hot);background:transparent;color:var(--hot);padding:0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:40px;border-radius:20px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:14px}
+.hist{list-style:none;margin:10px 0 0;padding:0}
+.hist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist time{white-space:nowrap}
+.x{width:40px;height:40px;border-radius:10px;border:0;background:transparent;color:var(--mute);font-size:20px}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;color:var(--mute);font-size:14px}
+.stat b{display:block;color:var(--ink);font-size:20px}
+textarea.f{height:120px;padding:10px;font-size:13px;font-family:ui-monospace,monospace}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:#141733;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;transition:transform .25s;z-index:10;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+.toast button{height:40px;border:0;border-radius:10px;background:#ff5a3c;color:#fff;font-weight:700;padding:0 14px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.did:active{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Last Time</h1>
+  <p class="sub">Did I lock the door? When did I last water the plants? Tap when you do it — know for sure later.</p>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search" aria-label="Search">
+    <button id="add">+ Add</button>
+  </div>
+</div></header>
+<main><div class="wrap">
+  <div class="list" id="list"></div>
+  <div class="foot">
+    <button class="ghost" id="backup">Backup / restore</button>
+    <button class="ghost" id="install">Put on home screen</button>
+  </div>
+  <p class="note" id="storeNote">Your logs stay on this phone only. No account, no internet needed.</p>
+</div></main>
+
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">Undo</button></div>
+
+<script>
+{
+const KEY='lasttime.v1';
+const PRESETS=[['Locked the front door',0],['Turned off the stove',0],['Took my medicine',1],['Fed the pet',1],['Watered the plants',3],['Changed bedsheets',7],['Cleaned the fridge',30],['Changed toothbrush',90],['Checked tyre pressure',30],['Called Mum',7],['Backed up phone photos',30],['Cut my hair',30]];
+let data=null,okStore=true;
+try{data=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){okStore=false}
+if(!data){const now=Date.now();data={items:PRESETS.slice(0,8).map(([n,e],i)=>({id:uid(),name:n,every:e,log:[]}))};
+  data.items[0].log=[now-38*60e3];data.items[4].log=[now-4.5*864e5];data.items[5].log=[now-2*864e5];}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){okStore=false;noteStore()}}
+function noteStore(){if(!okStore)document.getElementById('storeNote').textContent='Storage is blocked, so logs will reset when you close the app.'}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const last=it=>it.log.length?Math.max(...it.log):0;
+
+function ago(t){const s=(Date.now()-t)/1e3;
+  if(s<60)return'Just now';const m=s/60;if(m<60)return Math.floor(m)+' min ago';
+  const h=m/60;if(h<24)return Math.floor(h)+'h '+Math.floor(m%60)+'m ago';
+  const d=h/24;if(d<14)return Math.floor(d)+(Math.floor(d)==1?' day':' days')+' ago';
+  if(d<60)return Math.floor(d/7)+' weeks ago';if(d<730)return Math.floor(d/30.4)+' months ago';return Math.floor(d/365)+' years ago'}
+function dayLabel(t){const d=new Date(t),n=new Date();const sd=(a,b)=>a.toDateString()==b.toDateString();
+  const y=new Date();y.setDate(n.getDate()-1);
+  const tm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  if(sd(d,n))return'Today, '+tm;if(sd(d,y))return'Yesterday, '+tm;
+  return d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short',year:d.getFullYear()==n.getFullYear()?undefined:'numeric'})+', '+tm}
+function overdue(it){const l=last(it);if(!it.every)return false;if(!l)return true;return Date.now()-l>it.every*864e5}
+function dueText(it){if(!it.every)return'';const l=last(it);if(!l)return'';const left=(l+it.every*864e5-Date.now())/864e5;
+  if(left<0)return'<span class="due">'+(Math.ceil(-left)<=1?'Due':Math.floor(-left)+'d overdue')+'</span>';return''}
+
+function render(){
+  const q=$('q').value.trim().toLowerCase();
+  const items=data.items.filter(i=>i.name.toLowerCase().includes(q))
+    .sort((a,b)=>(overdue(b)-overdue(a))||(last(b)-last(a)));
+  $('list').innerHTML=items.length?items.map(it=>{const l=last(it);const late=overdue(it);
+    return `<div class="tag ${late?'late':''} ${l?'':'never'}">
+      <button class="open" data-open="${it.id}" aria-label="Details for ${esc(it.name)}">
+        <div class="nm">${esc(it.name)}${dueText(it)}</div>
+        <div class="ago">${l?ago(l):'Not logged yet'}</div>
+        <div class="when">${l?dayLabel(l):(it.every?'Repeats every '+it.every+' day'+(it.every>1?'s':''):'Tap Done when you do it')}</div>
+      </button>
+      <button class="did" data-did="${it.id}">Done</button></div>`}).join('')
+    :`<div class="empty">${q?'Nothing matches “'+esc(q)+'”.':'No routines yet. Tap + Add to start.'}</div>`;
+}
+
+let undoFn=null,tt;
+function toast(msg,fn){$('tmsg').textContent=msg;undoFn=fn;$('undo').style.display=fn?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4500)}
+$('undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on');save();render()};
+
+function find(id){return data.items.find(i=>i.id==id)}
+$('list').addEventListener('click',e=>{
+  const d=e.target.closest('[data-did]');if(d){const it=find(d.dataset.did);const t=Date.now();it.log.push(t);save();render();
+    try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}
+    toast('Logged: '+it.name,()=>{it.log=it.log.filter(x=>x!==t)});return}
+  const o=e.target.closest('[data-open]');if(o)openItem(find(o.dataset.open));
+});
+$('q').addEventListener('input',render);
+
+function sheet(html){$('sheet').innerHTML=html;$('scrim').classList.add('on');const f=$('sheet').querySelector('input,textarea,button');f&&f.focus()}
+function close(){$('scrim').classList.remove('on')}
+$('scrim').addEventListener('click',e=>{if(e.target.id=='scrim'||e.target.dataset.close!=null)close()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
+
+const everyOpts=[[0,'Just track it'],[1,'Every day'],[2,'Every 2 days'],[3,'Every 3 days'],[7,'Every week'],[14,'Every 2 weeks'],[30,'Every month'],[90,'Every 3 months'],[180,'Every 6 months'],[365,'Every year']];
+function everySel(v){if(!everyOpts.some(o=>o[0]==v))everyOpts.push([v,'Every '+v+' days']);
+  return `<select class="f" id="ev">${everyOpts.map(([d,l])=>`<option value="${d}" ${d==v?'selected':''}>${l}</option>`).join('')}</select>`}
+
+$('add').onclick=()=>{const have=new Set(data.items.map(i=>i.name));
+  const ideas=PRESETS.filter(p=>!have.has(p[0]));
+  sheet(`<h2>New routine</h2>
+  <label for="nm">What do you want to keep track of?</label>
+  <input class="f" id="nm" maxlength="60" placeholder="e.g. Locked the car">
+  <label for="ev">Remind me it's due</label>${everySel(0)}
+  ${ideas.length?`<label>Quick ideas</label><div class="chips">${ideas.map(p=>`<button class="chip" data-idea="${esc(p[0])}" data-e="${p[1]}">${esc(p[0])}</button>`).join('')}</div>`:''}
+  <div class="row"><button class="pri" id="sv">Add</button><button class="ghost" data-close>Cancel</button></div>`);
+  $('sheet').querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{$('nm').value=b.dataset.idea;$('ev').value=b.dataset.e});
+  $('sv').onclick=()=>{const n=$('nm').value.trim();if(!n){$('nm').focus();return}
+    data.items.push({id:uid(),name:n,every:+$('ev').value,log:[]});save();close();render();toast('Added: '+n)};
+};
+
+function openItem(it){const log=[...it.log].sort((a,b)=>b-a);
+  const gaps=log.slice(0,-1).map((t,i)=>t-log[i+1]);const avg=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length/864e5:0;
+  sheet(`<h2>${esc(it.name)}</h2>
+  <div class="stat"><span><b>${log.length}</b>times logged</span>${avg?`<span><b>${avg<1?(avg*24).toFixed(1)+'h':avg.toFixed(1)+'d'}</b>average gap</span>`:''}${log.length?`<span><b>${esc(ago(log[0]))}</b>last time</span>`:''}</div>
+  <label for="nm">Name</label><input class="f" id="nm" maxlength="60" value="${esc(it.name)}">
+  <label for="ev">Remind me it's due</label>${everySel(it.every)}
+  <label for="past">Forgot to tap? Log an earlier time</label>
+  <div class="row" style="margin-top:0"><input class="f" type="datetime-local" id="past" style="flex:1"><button class="ghost" id="addPast">Log</button></div>
+  <label>History</label>
+  <ul class="hist">${log.length?log.slice(0,50).map(t=>`<li><time>${esc(dayLabel(t))}</time><button class="x" data-del="${t}" aria-label="Remove entry">×</button></li>`).join(''):'<li>No entries yet.</li>'}</ul>
+  <div class="row"><button class="pri" id="sv">Save</button><button class="ghost" data-close>Close</button><button class="dan" id="rm">Delete routine</button></div>`);
+  $('sv').onclick=()=>{const n=$('nm').value.trim();if(n)it.name=n;it.every=+$('ev').value;save();close();render()};
+  $('addPast').onclick=()=>{const v=$('past').value;if(!v)return;const t=new Date(v).getTime();if(isNaN(t)||t>Date.now())return;it.log.push(t);save();render();openItem(it)};
+  $('sheet').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const t=+b.dataset.del;it.log=it.log.filter(x=>x!==t);save();render();openItem(it);toast('Entry removed',()=>{it.log.push(t)})});
+  $('rm').onclick=()=>{const idx=data.items.indexOf(it);data.items.splice(idx,1);save();close();render();toast('Deleted: '+it.name,()=>{data.items.splice(idx,0,it)})};
+}
+
+$('backup').onclick=()=>{sheet(`<h2>Backup / restore</h2>
+  <p class="note">Copy this text and keep it in your notes or email it to yourself. Paste it back here on a new phone to restore.</p>
+  <textarea class="f" id="bk">${esc(JSON.stringify(data))}</textarea>
+  <div class="row"><button class="pri" id="cp">Copy</button><button class="ghost" id="rs">Restore from pasted text</button><button class="ghost" data-close>Close</button></div>
+  <p class="note" id="bmsg"></p>`);
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('bk').value);$('bmsg').textContent='Copied.'}catch(e){$('bk').select();$('bmsg').textContent='Text selected — long-press and choose Copy.'}};
+  $('rs').onclick=()=>{try{const d=JSON.parse($('bk').value);if(!Array.isArray(d.items))throw 0;
+    d.items=d.items.filter(i=>i&&typeof i.name=='string').map(i=>({id:String(i.id||uid()),name:i.name.slice(0,60),every:+i.every||0,log:(i.log||[]).map(Number).filter(n=>n>0)}));
+    data=d;save();render();$('bmsg').textContent='Restored '+d.items.length+' routines.'}catch(e){$('bmsg').textContent='That text is not a valid backup.'}};
+};
+
+$('install').onclick=()=>sheet(`<h2>Put it on your home screen</h2>
+  <ol style="padding-left:20px;line-height:1.7">
+  <li>Open this page in <b>Chrome</b> on your Android phone.</li>
+  <li>Tap the <b>⋮</b> menu at the top right.</li>
+  <li>Choose <b>Add to Home screen</b> (or <b>Install app</b>).</li>
+  <li>Tap <b>Add</b>. It now opens like any other app.</li></ol>
+  <p class="note">Tip: put it next to your keys or door app — tap "Locked the front door" every time you leave, and you'll never have to walk back to check.</p>
+  <div class="row"><button class="pri" data-close>Got it</button></div>`);
+
+const APP=/LastTimeApp/.test(navigator.userAgent);if(APP){$('install').style.display='none';document.querySelectorAll('link[href*="fonts.g"]').forEach(l=>l.remove())}
+window.__back=()=>{if($('scrim').classList.contains('on')){close();return true}return false};
+noteStore();save();render();setInterval(render,30e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+}
+</script>
+</body>
+</html>
